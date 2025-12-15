@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<ui:composition template="/jsf/layout.xhtml">
+
+    <ui:define name="title">Find Hiking Events</ui:define>
+
+    <ui:define name="content">
+        <h:outputStylesheet library="jsf" name="css/events-list.css"/>
+
+        <header class="hiking-header">
+            <div class="container">
+                <div class="text-center">
+                    <h1 class="fw-bolder mb-3">Find Hiking Events</h1>
+                    <p class="lead fw-normal mb-0">Find hiking events near you</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="container-hiking">
+            <div class="container px-5 py-4">
+
+                <h:form id="listForm">
+
+                    <p:messages id="msgs" closable="true" />
+
+                    <h:panelGroup rendered="#{not eventBean.hasEvents()}">
+                        <div class="no-events">
+                            <h3 class="mb-3">No hiking events found</h3>
+                            <p class="text-muted">Be the first to create a hiking event!</p>
+                        </div>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{eventBean.hasEvents()}">
+
+                        <p:dataView id="eventsView"
+                                    value="#{eventBean.events}"
+                                    var="event"
+                                    layout="grid"
+                                    rows="#{eventBean.pageSize}"
+                                    paginator="true"
+                                    pageLinks="5"
+                                    paginatorPosition="bottom"
+                                    paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                    currentPageReportTemplate="Page {currentPage} of {totalPages} (#{eventBean.totalItems} total events)"
+                                    totalRecords="#{eventBean.totalItems}"
+                                    first="#{eventBean.currentPage * eventBean.pageSize}"
+                                    lazy="true">
+
+                            <p:ajax event="page" listener="#{eventBean.onPageChange}" update="eventsView msgs"/>
+
+                            <p:dataViewGridItem columns="2">
+                                <div class="hiking-card card h-100 mb-4">
+                                    <h:graphicImage styleClass="card-img-top" value="#{event.photoUrl}" alt="Event Photo"/>
+
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="small text-muted mb-2">
+                                            <h:outputText value="#{eventBean.formatDate(event.createdOn)}"/>
+                                        </div>
+
+                                        <h3 class="event-title mb-3">
+                                            <h:link outcome="/events-detail.xhtml" styleClass="event-title stretched-link">
+                                                <f:param name="eventId" value="#{event.id}"/>
+                                                <h:outputText value="#{event.name}"/>
+                                            </h:link>
+                                        </h3>
+
+                                        <div class="event-info mb-3">
+                                            <div class="event-info-item">
+                                                <h:outputText value="#{eventBean.formatDateTime(event.startTime)}"/>
+                                            </div>
+                                            <div class="event-info-item">
+                                                <h:outputText value="#{event.club.title}"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="event-type-badge mb-3">
+                                            <h:outputText value="#{event.type}"/>
+                                        </div>
+
+                                        <div class="mt-auto">
+                                            <h:link outcome="/events-detail.xhtml" styleClass="btn btn-hiking btn-sm">
+                                                <f:param name="eventId" value="#{event.id}"/>
+                                                View
+                                            </h:link>
+
+                                            <h:panelGroup rendered="#{eventBean.isOwner(event)}">
+                                                <h:link outcome="/events-edit.xhtml" styleClass="btn btn-hiking-secondary btn-sm ms-2">
+                                                    <f:param name="eventId" value="#{event.id}"/>
+                                                    Edit
+                                                </h:link>
+                                            </h:panelGroup>
+                                        </div>
+                                    </div>
+                                </div>
+                            </p:dataViewGridItem>
+
+                        </p:dataView>
+
+                    </h:panelGroup>
+
+                </h:form>
+            </div>
+        </div>
+
+    </ui:define>
+</ui:composition>
+</html>

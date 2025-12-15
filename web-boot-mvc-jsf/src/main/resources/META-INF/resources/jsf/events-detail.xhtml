@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough"
+      xmlns:p="http://primefaces.org/ui">
+
+
+<ui:composition template="/layout.xhtml">
+
+    <ui:define name="title">Event Detail - #{eventBean.event.name}</ui:define>
+
+    <ui:define name="content">
+        <h:outputStylesheet library="jsf" name="css/events-detail.css"/>
+
+        <div class="hiking-header">
+            <div class="container">
+                <div class="text-center">
+                    <h1 class="fw-bolder">#{eventBean.event.name}</h1>
+                    <p class="lead mt-3">Join us for an amazing hiking adventure</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container container-hiking py-5">
+            <div class="row">
+                <div class="col-lg-8">
+
+                    <h:form id="detailForm">
+                        <p:messages id="msgs" closable="true"/>
+
+                        <div class="hiking-card card mb-4">
+                            <h:graphicImage styleClass="card-img-top" value="#{eventBean.event.photoUrl}" alt="Event Photo"/>
+
+                            <div class="card-body event-detail-section">
+
+                                <div class="event-info-box">
+                                    <div class="event-info-item">
+                                        <strong>Start Time:</strong> #{eventBean.formatDateTime(eventBean.event.startTime)}
+                                    </div>
+                                    <div class="event-info-item">
+                                        <strong>End Time:</strong> #{eventBean.formatDateTime(eventBean.event.endTime)}
+                                    </div>
+                                    <div class="event-info-item">
+                                        <strong>Organized by:</strong> #{eventBean.event.club.title}
+                                    </div>
+                                </div>
+
+                                <h2 class="card-title mb-4">About this hiking event</h2>
+
+                                <p class="card-text text-hiking mb-3">
+                                    #{eventBean.event.type}
+                                </p>
+
+                                <div class="event-type-badge">
+                                    #{eventBean.event.type}
+                                </div>
+
+                                <h:panelGroup rendered="#{eventBean.isOwner(eventBean.event)}">
+                                    <div class="mt-4">
+                                        <p:commandButton type="button"
+                                                         value="Delete"
+                                                         styleClass="btn btn-danger-hiking me-3"
+                                                         onclick="PF('deleteDlg').show();"/>
+
+                                        <h:link outcome="/events-edit.xhtml" styleClass="btn btn-hiking">
+                                            <f:param name="eventId" value="#{eventBean.event.id}"/>
+                                            Edit Event
+                                        </h:link>
+                                    </div>
+                                </h:panelGroup>
+
+                            </div>
+                        </div>
+
+                        <!-- Elevation Chart -->
+                        <h:panelGroup rendered="#{eventBean.hasElevationData()}">
+                            <div class="elevation-chart">
+                                <h4 class="mb-3">Elevation Profile</h4>
+                                <div class="chart-container">
+                                    <div class="chart-bars">
+                                        <ui:repeat value="#{eventBean.elevationList}" var="elevation">
+                                            <div class="chart-bar"
+                                                 style="height: #{eventBean.getElevationPercentage(elevation)}%;"
+                                                 data-value="#{elevation}">
+                                            </div>
+                                        </ui:repeat>
+                                    </div>
+                                    <div class="chart-labels">
+                                        <ui:repeat value="#{eventBean.elevationList}" var="e" varStatus="s">
+                                            <span>#{s.index + 1} km</span>
+                                        </ui:repeat>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <small class="text-muted">
+                                        Max elevation: #{eventBean.maxElevation}m
+                                    </small>
+                                </div>
+                            </div>
+                        </h:panelGroup>
+
+                        <!-- PF Delete Dialog -->
+                        <p:dialog widgetVar="deleteDlg" modal="true" closable="true" draggable="false" resizable="false"
+                                  header="Confirm Deletion" width="520">
+                            <div class="text-center">
+                                <h5 class="mb-3 text-hiking">Delete this event?</h5>
+                                <div class="event-info-box-modal p-3 mb-3">
+                                    <strong>#{eventBean.event.name}</strong>
+                                </div>
+                                <div class="warning-message">
+                                    <p class="text-muted mb-2">This action cannot be undone.</p>
+                                    <p class="text-muted mb-0">The event will be permanently deleted.</p>
+                                </div>
+                            </div>
+
+                            <f:facet name="footer">
+                                <p:commandButton type="button" value="Cancel" styleClass="btn btn-secondary me-2"
+                                                 onclick="PF('deleteDlg').hide();"/>
+                                <p:commandButton value="Yes, Delete"
+                                                 styleClass="btn btn-danger-hiking"
+                                                 action="#{eventBean.deleteEvent}"
+                                                 ajax="false"/>
+                            </f:facet>
+                        </p:dialog>
+
+                    </h:form>
+
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="sidebar-card card mb-4">
+                        <div class="card-header">Search</div>
+                        <div class="card-body">
+                            <h:form>
+                                <div class="input-group">
+                                    <h:inputText styleClass="form-control" pt:placeholder="Enter search term..." />
+                                    <button class="btn search-btn" type="submit">Go!</button>
+                                </div>
+                            </h:form>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card card mb-4">
+                        <div class="card-header">Categories</div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0">
+                                <li><a href="#" class="text-decoration-none">Climbing</a></li>
+                                <li><a href="#" class="text-decoration-none">Trail</a></li>
+                                <li><a href="#" class="text-decoration-none">Hiking</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card card mb-4">
+                        <div class="card-header">Side Widget</div>
+                        <div class="card-body text-hiking">
+                            You can put anything you want inside of these side widgets.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </ui:define>
+</ui:composition>
+</html>

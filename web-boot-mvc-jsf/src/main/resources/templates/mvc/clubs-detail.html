@@ -1,0 +1,347 @@
+<html
+        xmlns:th="http://thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout}">
+<head>
+    <title>Club Detail</title>
+    <style>
+        /* CSS nechávam identické ako máš */
+        .hiking-header {
+            background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
+            color: white;
+            padding: 60px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .hiking-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="mountains" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><polygon points="0,100 20,60 40,80 60,40 80,70 100,30 100,100" fill="%23ffffff" opacity="0.08"/></pattern></defs><rect width="100" height="100" fill="url(%23mountains)"/></svg>') repeat;
+        }
+        .hiking-header h1 {
+            position: relative;
+            z-index: 2;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+        .hiking-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            background: white;
+        }
+        .hiking-card:hover {
+            transform: translateY(-5px);
+        }
+        .hiking-card img {
+            border-radius: 15px 15px 0 0;
+            height: 250px;
+            object-fit: cover;
+        }
+        .btn-hiking {
+            background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 20px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(103, 160, 103, 0.3);
+        }
+        .btn-hiking:hover {
+            background: linear-gradient(135deg, #5a8a5a 0%, #4d7d4d 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(103, 160, 103, 0.4);
+            color: white;
+        }
+        .btn-danger-hiking {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 20px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        .btn-danger-hiking:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+            color: white;
+        }
+        .sidebar-card {
+            border: 1px solid #e3f2e3;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            background: white;
+        }
+        .sidebar-card .card-header {
+            background: linear-gradient(135deg, #f8fdf8 0%, #edf7ed 100%);
+            border-bottom: 2px solid #d0e7d0;
+            font-weight: 600;
+            color: #2d5a2d;
+        }
+        .container-hiking {
+            background: linear-gradient(135deg, #f8fdf8 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        .about-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #e3f2e3;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .about-section h2 {
+            color: #2d5a2d;
+            font-weight: 700;
+        }
+        .text-hiking {
+            color: #4a7a4a;
+        }
+        .search-btn {
+            background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+        .search-btn:hover {
+            background: linear-gradient(135deg, #5a8a5a 0%, #4d7d4d 100%);
+            color: white;
+        }
+        .text-muted {
+            color: #6c757d !important;
+        }
+        .small {
+            font-size: 0.875rem;
+        }
+        .lead {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #f8fdf8 0%, #edf7ed 100%);
+            color: #2d5a2d;
+            border-radius: 20px 20px 0 0;
+            border-bottom: 2px solid #d0e7d0;
+        }
+        .modal-body {
+            padding: 2rem;
+            background: linear-gradient(135deg, #ffffff 0%, #fafcfa 100%);
+        }
+        .modal-footer {
+            background: linear-gradient(135deg, #f8fdf8 0%, #edf7ed 100%);
+            border-radius: 0 0 20px 20px;
+            border-top: 1px solid #d0e7d0;
+            padding: 1.5rem 2rem;
+        }
+        .club-info-box {
+            background: linear-gradient(135deg, #f0f8f0 0%, #e8f5e8 100%);
+            border: 2px solid #d0e7d0;
+            border-radius: 15px;
+            color: #2d5a2d;
+        }
+        .warning-message {
+            background: linear-gradient(135deg, #fff3cd 0%, #fef7e0 100%);
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 20px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+            transform: translateY(-2px);
+            color: white;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column">
+
+<section layout:fragment="body">
+    <header class="hiking-header">
+        <div class="container">
+            <div class="text-center">
+                <i class="fas fa-mountain me-3" style="font-size: 2rem; opacity: 0.9;"></i>
+                <h1 class="fw-bolder" th:text="${club.title}"></h1>
+                <p class="lead mt-3">Discover amazing hiking adventures</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container container-hiking py-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="hiking-card card mb-5">
+                    <img class="card-img-top" th:src="${club.photoUrl}" alt="Club Photo" />
+                    <div class="card-body about-section">
+                        <div class="small text-muted mb-3">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            <span th:text="${club.createdOn}"></span>
+                        </div>
+
+                        <h2 class="card-title mb-4">
+                            <i class="fas fa-info-circle me-2 text-hiking"></i>
+                            About this hiking club
+                        </h2>
+
+                        <p class="card-text text-hiking" th:text="${club.content}"></p>
+
+                        <!-- OWNER ACTIONS -->
+                        <div th:if="${user.id} == ${club.createdBy.id}" class="mt-4">
+
+                            <button class="btn btn-danger-hiking me-3" data-bs-toggle="modal" data-bs-target="#deleteClubModal">
+                                <i class="fas fa-trash-alt me-2"></i>Delete
+                            </button>
+
+                            <!-- Event modul je JSF -->
+                            <a class="btn btn-hiking"
+                               th:href="@{'/jsf/events-create.xhtml?clubId=' + ${club.id}}">
+                                <i class="fas fa-plus me-2"></i>Create Event (JSF)
+                            </a>
+
+                            <!-- Club edit je MVC -->
+                            <a class="btn btn-hiking ms-2"
+                               th:href="@{/mvc/clubs/{clubId}/edit(clubId=${club.id})}">
+                                <i class="fas fa-edit me-2"></i>Edit
+                            </a>
+                        </div>
+
+                        <!-- Link na JSF zoznam eventov pre tento club (odporúčané aj pre ne-ownerov) -->
+                        <div class="mt-4">
+                            <a class="btn btn-hiking"
+                               th:href="@{'/jsf/events-list.xhtml?clubId=' + ${club.id}}">
+                                <i class="fas fa-calendar-check me-2"></i>View Events (JSF)
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- VÝPIS EVENTOV SOM ZÁMERNE ODSTRÁNIL:
+                     MVC modul Clubs už neťahá events z backendu.
+                     Eventy sú samostatný JSF modul. -->
+
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sidebar-card card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-search me-2"></i>Search Clubs
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/mvc/clubs/search}" method="get" class="input-group">
+                            <input class="form-control" type="text" name="query"
+                                   placeholder="Enter search term..." aria-label="Enter search term..." />
+                            <button class="btn search-btn" type="submit">
+                                <i class="fas fa-search me-1"></i>Go!
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="sidebar-card card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-tags me-2"></i>Categories
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <ul class="list-unstyled mb-0">
+                                    <li><a href="#!">Hiking Trails</a></li>
+                                    <li><a href="#!">Mountain Climbing</a></li>
+                                    <li><a href="#!">Nature Photography</a></li>
+                                    <li><a href="#!">Camping</a></li>
+                                    <li><a href="#!">Outdoor Survival</a></li>
+                                    <li><a href="#!">Wildlife Watching</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-info-circle me-2"></i>Side Widget
+                    </div>
+                    <div class="card-body text-hiking">
+                        You can put anything you want inside of these side widgets. They are easy to use, and feature the Bootstrap 5 card component!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteClubModal" tabindex="-1" aria-labelledby="deleteClubModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteClubModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="text-center">
+                        <h5 class="mb-3 text-hiking">Are you sure you want to delete this hiking club?</h5>
+
+                        <div class="club-info-box p-3 mb-3">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-hiking me-2 text-hiking"></i>
+                                <strong class="text-hiking" th:text="${club.title}"></strong>
+                            </div>
+                        </div>
+
+                        <div class="warning-message">
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                This action cannot be undone
+                            </p>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-calendar-times me-1"></i>
+                                All associated events (JSF module) will be affected
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary me-3" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+
+                    <!-- ZMENA: /mvc/clubs/... -->
+                    <a class="btn btn-danger-hiking"
+                       th:href="@{/mvc/clubs/{clubId}/delete(clubId=${club.id})}">
+                        <i class="fas fa-trash-alt me-2"></i>Yes, Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

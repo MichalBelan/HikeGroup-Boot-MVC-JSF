@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Search Results</title>
+    <style>
+        .hiking-header {
+            background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
+            color: white;
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .hiking-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="mountains" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><polygon points="0,100 20,60 40,80 60,40 80,70 100,30 100,100" fill="%23ffffff" opacity="0.08"/></pattern></defs><rect width="100" height="100" fill="url(%23mountains)"/></svg>') repeat;
+        }
+        .hiking-header h1, .hiking-header p { position: relative; z-index: 2; }
+        .hiking-header h1 {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+        .hiking-header p { font-size: 1.2rem; opacity: 0.9; }
+
+        .container-hiking {
+            background: linear-gradient(135deg, #f8fdf8 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        .hiking-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+            height: 100%;
+        }
+        .hiking-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(103, 160, 103, 0.2);
+        }
+        .hiking-card .card-body {
+            padding: 25px;
+            border: 1px solid #e3f2e3;
+            border-radius: 15px;
+        }
+
+        .club-title, .event-title {
+            color: #2d5a2d;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: color 0.3s ease;
+        }
+        .club-title:hover, .event-title:hover { color: #67a067; }
+
+        .btn-hiking {
+            background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 20px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(103, 160, 103, 0.3);
+            margin-right: 10px;
+            margin-bottom: 5px;
+        }
+        .btn-hiking:hover {
+            background: linear-gradient(135deg, #5a8a5a 0%, #4d7d4d 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(103, 160, 103, 0.4);
+            color: white;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin: -50px auto 50px auto;
+            position: relative;
+            z-index: 3;
+            max-width: 600px;
+            border: 1px solid #e3f2e3;
+        }
+        .search-input {
+            border: 2px solid #d0e7d0;
+            border-radius: 20px;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: #67a067;
+            box-shadow: 0 0 0 0.2rem rgba(103, 160, 103, 0.25);
+        }
+        .search-btn {
+            background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 15px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .search-btn:hover {
+            background: linear-gradient(135deg, #5a8a5a 0%, #4d7d4d 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .hiking-section-title {
+            color: #2d5a2d;
+            font-weight: 700;
+            border-left: 4px solid #67a067;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        .no-results i {
+            font-size: 4rem;
+            color: #67a067;
+            margin-bottom: 20px;
+        }
+        .results-grid { padding: 40px 0; }
+        .search-query-highlight { color: #67a067; font-weight: bold; }
+    </style>
+</head>
+
+<body class="d-flex flex-column h-100">
+<main class="flex-shrink-0">
+    <section layout:fragment="body">
+
+        <header class="hiking-header">
+            <div class="container">
+                <div class="text-center">
+                    <i class="bi bi-search me-3" style="font-size: 2.5rem; opacity: 0.9;"></i>
+                    <h1 class="fw-bolder mb-3">Trail Discovery Results</h1>
+                    <p class="lead fw-normal mb-0">
+                        Search results for:
+                        <span class="search-query-highlight" th:text="${searchQuery}"></span>
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <div class="container-hiking">
+            <div class="container px-5">
+
+                <div class="search-container">
+                    <form th:action="@{/search}" method="get" class="d-flex">
+                        <input name="search"
+                               class="form-control search-input me-3"
+                               type="search"
+                               th:value="${searchQuery}"
+                               placeholder="Search hiking clubs and events..."
+                               aria-label="Search">
+                        <button class="btn search-btn" type="submit">
+                            <i class="bi bi-search me-2"></i>Search
+                        </button>
+                    </form>
+                </div>
+
+                <div class="results-grid">
+                    <div class="row">
+
+                        <!-- Clubs (MVC) -->
+                        <div class="col-lg-6 mb-4">
+                            <h3 class="hiking-section-title">
+                                <i class="bi bi-people me-2"></i>Hiking Clubs
+                            </h3>
+
+                            <div th:if="${clubs != null and not #lists.isEmpty(clubs)}" class="row gx-4 gy-4">
+                                <div th:each="club : ${clubs}" class="col-12">
+                                    <div class="hiking-card card">
+                                        <div class="card-body">
+                                            <div class="small text-muted mb-2">
+                                                <i class="bi bi-calendar-event me-1"></i>
+                                                <span th:text="${#temporals.format(club.createdOn, 'dd.MM.yyyy')}"></span>
+                                            </div>
+
+                                            <h5 class="club-title mb-3">
+                                                <a th:text="${club.title}"
+                                                   th:href="@{/clubs/{clubId}(clubId=${club.id})}"
+                                                   class="club-title">Club name</a>
+                                            </h5>
+
+                                            <p class="card-text text-muted mb-3"
+                                               th:text="${#strings.abbreviate(club.content, 120)}">
+                                                Club description...
+                                            </p>
+
+                                            <a class="btn btn-hiking btn-sm"
+                                               th:href="@{/clubs/{clubId}(clubId=${club.id})}">
+                                                <i class="bi bi-eye me-1"></i>View Club
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div th:if="${clubs == null or #lists.isEmpty(clubs)}" class="no-results">
+                                <i class="bi bi-people"></i>
+                                <h4 class="mb-3">No hiking clubs found</h4>
+                                <p class="text-muted">Try different search terms or explore all clubs.</p>
+                            </div>
+                        </div>
+
+                        <!-- Events (JSF) -->
+                        <div class="col-lg-6 mb-4">
+                            <h3 class="hiking-section-title">
+                                <i class="bi bi-calendar-event me-2"></i>Events
+                            </h3>
+
+                            <div th:if="${events != null and not #lists.isEmpty(events)}" class="row gx-4 gy-4">
+                                <div th:each="event : ${events}" class="col-12">
+                                    <div class="hiking-card card">
+                                        <div class="card-body">
+                                            <div class="small text-muted mb-2">
+                                                <i class="bi bi-calendar-plus me-1"></i>
+                                                <span th:text="${#temporals.format(event.createdOn, 'dd.MM.yyyy')}"></span>
+                                            </div>
+
+                                            <h5 class="event-title mb-3">
+                                                <!-- IMPORTANT: Event detail ide na JSF stránku -->
+                                                <a th:text="${event.name}"
+                                                   th:href="@{/jsf/events-detail.xhtml(eventId=${event.id})}"
+                                                   class="event-title">Event name</a>
+                                            </h5>
+
+                                            <p class="card-text text-muted mb-2">
+                                                <i class="bi bi-signpost-split me-1" style="color: #67a067;"></i>
+                                                <span th:text="${event.type}"></span>
+                                            </p>
+
+                                            <p class="card-text text-muted mb-3">
+                                                <i class="bi bi-clock me-1" style="color: #67a067;"></i>
+                                                <span th:text="${#temporals.format(event.startTime, 'dd.MM.yyyy HH:mm')}"></span>
+                                            </p>
+
+                                            <a class="btn btn-hiking btn-sm"
+                                               th:href="@{/jsf/events-detail.xhtml(eventId=${event.id})}">
+                                                <i class="bi bi-eye me-1"></i>View Event
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div th:if="${events == null or #lists.isEmpty(events)}" class="no-results">
+                                <i class="bi bi-calendar-event"></i>
+                                <h4 class="mb-3">No events found</h4>
+                                <p class="text-muted">Try different search terms.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 pb-5">
+                    <a th:href="@{/}" class="btn btn-hiking btn-lg">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back to Home
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+</main>
+</body>
+</html>
