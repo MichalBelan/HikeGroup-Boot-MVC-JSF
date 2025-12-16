@@ -1,57 +1,62 @@
 package uim.fei.stuba.sk.jsf.bean;
 
 import jakarta.enterprise.context.SessionScoped;
-import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import uim.fei.stuba.sk.model.UserEntity;
-import uim.fei.stuba.sk.security.SecurityUtil;
-import uim.fei.stuba.sk.service.UserService;
 
 import java.io.Serializable;
 
 @Named("securityBean")
+@Component
 @SessionScoped
 @Getter @Setter
 public class SecurityBean implements Serializable {
 
-    @Autowired
-    private UserService userService;
-
-    private UserEntity currentUser;
-
     public boolean isAuthenticated() {
-        return SecurityUtil.getSessionUser() != null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() &&
+                !"anonymousUser".equals(auth.getName());
     }
 
     public String getUsername() {
-        return SecurityUtil.getSessionUser();
-    }
-
-    public void clearCurrentUser() {
-        currentUser = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()) {
+            return auth.getName();
+        }
+        return null;
     }
 
     public String logout() {
         try {
-            clearCurrentUser();
+            // Invalidate JSF session
+            FacesContext.getCurrentInstance()
+                    .getExternalContext()
+                    .invalidateSession();
+
+            // Clear Spring Security context
             SecurityContextHolder.clearContext();
 
-            // Invalidate JSF session
-            ExternalContext externalContext = FacesContext.getCurrentInstance().getExternalContext();
-            externalContext.invalidateSession();
+            // Redirect to MVC login endpoint using external redirect
+            FacesContext.getCurrentInstance()
+                    .getExternalContext()
+                    .redirect("/login?logout");
 
-            // Redirect to login with logout parameter
-            return "/mvc/login?faces-redirect=true&logout=true";
-
+            return null; // Important - return null after redirect
         } catch (Exception e) {
-            // If redirect fails, try external redirect
-            return "/mvc/login?faces-redirect=true&logout=true";
+            try {
+                FacesContext.getCurrentInstance()
+                        .getExternalContext()
+                        .redirect("/login");
+                return null;
+            } catch (Exception ex) {
+                return null;
+            }
         }
     }
+
 }

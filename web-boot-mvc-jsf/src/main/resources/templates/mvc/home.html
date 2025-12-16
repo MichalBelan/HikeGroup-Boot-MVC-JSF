@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{mvc/layout}">
+<head>
+    <link rel="stylesheet" href="/jsf/css/home.css"/>
+    <title>Home</title>
+</head>
+
+<section layout:fragment="body">
+    <div class="hero">
+        <div class="container">
+            <div class="col-lg-8 hero-content">
+                <h1>
+                    <i class="bi bi-mountains me-3"></i>
+                    Meet up and connect with hikers near you.
+                </h1>
+                <p>
+                    <i class="bi bi-compass me-2"></i>
+                    A community of hikers, passionate about mountains, nature, and outdoor life. Ready to find your next trail buddy?
+                </p>
+                <a th:href="@{/jsf/clubs-list.xhtml}" class="btn btn-adventure">
+                    <i class="bi bi-backpack me-2"></i>
+                    Start hiking together
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="container">
+            <div class="search-container">
+                <div class="mountain-decoration">
+                    <i class="bi bi-signpost-2"></i>
+                </div>
+
+                <h2 class="search-title">
+                    <i class="bi bi-geo-alt me-2"></i>
+                    Find Your Perfect Trail
+                </h2>
+
+                <p class="search-subtitle">
+                    Search for hiking clubs, mountain trails, and outdoor adventures in your area
+                </p>
+
+                <form action="/jsf/search-results.xhtml" method="get">
+                    <div class="input-group">
+                        <input class="form-control"
+                               name="search"
+                               placeholder="🏔️ Search by location, trail, or group name..." />
+                        <button class="btn" type="submit">
+                            <i class="bi bi-search me-2"></i>Explore Trails
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</section>
+</html>

@@ -7,16 +7,13 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import uim.fei.stuba.sk.dto.RegistrationDto;
 import uim.fei.stuba.sk.model.UserEntity;
 import uim.fei.stuba.sk.service.UserService;
 
 @Controller
-@RequestMapping("/mvc")
 public class AuthController {
-
-    private final UserService userService;
+    private UserService userService;
 
     public AuthController(UserService userService) {
         this.userService = userService;
@@ -28,15 +25,15 @@ public class AuthController {
     }
 
     @GetMapping("/register")
-    public String registerForm(Model model) {
-        model.addAttribute("user", new RegistrationDto());
+    public String getRegisterForm(Model model) {
+        RegistrationDto user = new RegistrationDto();
+        model.addAttribute("user", user);
         return "mvc/register";
     }
 
-    @PostMapping("/register")
+    @PostMapping("/register/save")
     public String register(@Valid @ModelAttribute("user") RegistrationDto user,
-                           BindingResult result,
-                           Model model) {
+                           BindingResult result, Model model) {
 
         UserEntity existingUserEmail = userService.findByEmail(user.getEmail());
         if (existingUserEmail != null) {
@@ -54,6 +51,6 @@ public class AuthController {
         }
 
         userService.saveUser(user);
-        return "redirect:/mvc/login?success";
+        return "redirect:/login?success";
     }
 }
