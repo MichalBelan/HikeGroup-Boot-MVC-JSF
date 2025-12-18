@@ -3,95 +3,109 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+      xmlns:p="http://primefaces.org/ui">
 
 <ui:composition template="/jsf/layout.xhtml">
 
     <ui:define name="title">Club List</ui:define>
+
     <ui:define name="head">
         <h:outputStylesheet library="jsf" name="css/clubs-list.css"/>
     </ui:define>
 
     <ui:define name="content">
-<!--        <h:outputStylesheet library="jsf" name="css/clubs-list.css"/>-->
 
         <!-- HEADER -->
         <header class="hiking-header">
-            <div class="container text-center">
-                <h1 class="fw-bolder mb-3">Find Hiking Clubs</h1>
-                <p class="lead fw-normal mb-0">Groups of passionate hikers near you</p>
+            <div class="header-inner">
+                <div class="header-icon">
+                    <i class="pi pi-users" aria-hidden="true"></i>
+                </div>
+                <h1>Find Hiking Clubs</h1>
+                <p>Groups of passionate hikers near you</p>
             </div>
         </header>
 
         <!-- CONTENT -->
         <div class="container-hiking">
-            <div class="container px-5">
+            <div class="page-wrap">
 
-                <!-- SEARCH BOX -->
+                <!-- SEARCH BOX (no left icon in input) -->
                 <div class="search-container">
-                    <h:form>
-                        <div class="d-flex">
-                            <h:inputText value="#{clubBean.searchQuery}"
-                                         styleClass="form-control search-input me-3"
-                                         pt:placeholder="Search hiking clubs..." />
+                    <h:form id="searchForm">
+                        <div class="search-row">
 
-                            <h:commandButton value="Search"
+                            <p:inputText id="search"
+                                         value="#{clubBean.searchQuery}"
+                                         styleClass="search-input"
+                                         placeholder="Search hiking clubs..." />
+
+                            <p:commandButton value="Search"
                                              action="#{clubBean.search}"
-                                             styleClass="btn search-btn">
-                            </h:commandButton>
+                                             ajax="false"
+                                             icon="pi pi-search"
+                                             styleClass="search-btn"/>
                         </div>
                     </h:form>
                 </div>
 
                 <!-- CLUBS GRID -->
                 <div class="clubs-grid">
+
                     <ui:fragment rendered="#{not empty clubBean.clubs}">
-                        <div class="row gx-4 gy-5">
+                        <div class="cards-grid">
 
                             <ui:repeat value="#{clubBean.clubs}" var="club">
-                                <div class="col-lg-6 col-xl-4">
-                                    <div class="hiking-card card h-100">
+                                <article class="hiking-card">
 
-                                        <img class="card-img-top" src="#{club.photoUrl}" alt="Club Photo"/>
+                                    <div class="card-image">
+                                        <img src="#{club.photoUrl}" alt="Club Photo"/>
+                                    </div>
 
-                                        <div class="card-body d-flex flex-column">
+                                    <div class="card-body">
 
-                                            <div class="small text-muted mb-2">
-                                                #{clubBean.formatDate(club.createdOn)}
-                                            </div>
+                                        <div class="card-meta">
+                                            <i class="pi pi-calendar" aria-hidden="true"></i>
+                                            <span>#{clubBean.formatDate(club.createdOn)}</span>
+                                        </div>
 
-                                            <h3 class="club-title mb-3">
-                                                <h:link outcome="/jsf/clubs-detail"
-                                                        styleClass="club-title stretched-link">
+                                        <h3 class="card-title">
+                                            <h:link outcome="/jsf/clubs-detail"
+                                                    styleClass="club-title">
+                                                <f:param name="clubId" value="#{club.id}"/>
+                                                #{club.title}
+                                            </h:link>
+                                        </h3>
+
+                                        <p class="card-text">
+                                            #{clubBean.abbreviate(club.content,120)}
+                                        </p>
+
+                                        <div class="card-actions">
+
+                                            <!-- View (GET) -->
+                                            <p:button value="View"
+                                                      outcome="/jsf/clubs-detail"
+                                                      icon="pi pi-eye"
+                                                      styleClass="btn-hiking">
+                                                <f:param name="clubId" value="#{club.id}"/>
+                                            </p:button>
+
+                                            <!-- Edit only for owner (GET) -->
+                                            <ui:fragment rendered="#{club.createdBy.id == clubBean.user.id}">
+                                                <p:button value="Edit"
+                                                          outcome="/jsf/clubs-edit"
+                                                          icon="pi pi-pencil"
+                                                          styleClass="btn-hiking-secondary">
                                                     <f:param name="clubId" value="#{club.id}"/>
-                                                    #{club.title}
-                                                </h:link>
-                                            </h3>
-
-                                            <p class="card-text text-muted mb-4 flex-grow-1">
-                                                #{clubBean.abbreviate(club.content,120)}
-                                            </p>
-
-                                            <div class="mt-auto">
-                                                <h:link outcome="/jsf/clubs-detail"
-                                                        styleClass="btn btn-hiking btn-sm">
-                                                    <f:param name="clubId" value="#{club.id}"/>
-                                                    View
-                                                </h:link>
-
-                                                <ui:fragment rendered="#{club.createdBy.id == clubBean.user.id}">
-                                                    <h:link outcome="/jsf/clubs-edit"
-                                                            styleClass="btn btn-hiking-secondary btn-sm">
-                                                        <f:param name="clubId" value="#{club.id}"/>
-                                                        Edit
-                                                    </h:link>
-                                                </ui:fragment>
-                                            </div>
+                                                </p:button>
+                                            </ui:fragment>
 
                                         </div>
 
                                     </div>
-                                </div>
+
+                                </article>
                             </ui:repeat>
 
                         </div>
@@ -100,72 +114,89 @@
                     <!-- NO CLUBS -->
                     <ui:fragment rendered="#{empty clubBean.clubs}">
                         <div class="no-clubs">
-                            <h3 class="mb-3">No hiking clubs found</h3>
-                            <p class="text-muted">Be the first to create a hiking club in your area!</p>
+                            <div class="no-clubs-icon">
+                                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                            </div>
+                            <h3>No hiking clubs found</h3>
+                            <p>Be the first to create a hiking club in your area!</p>
 
-                            <h:link outcome="/jsf/clubs-create" styleClass="btn btn-hiking mt-3">
-                                Create New Club
-                            </h:link>
+                            <p:button value="Create New Club"
+                                      outcome="/jsf/clubs-create"
+                                      icon="pi pi-plus"
+                                      styleClass="btn-hiking"/>
                         </div>
                     </ui:fragment>
+
                 </div>
 
-                <!-- PAGINATION -->
+                <!-- PAGINATION (POST, no ajax) -->
                 <ui:fragment rendered="#{clubBean.totalPages > 1}">
-                    <nav aria-label="Pagination" class="mt-5">
-                        <hr class="my-4" style="border-color: #d0e7d0;"/>
+                    <div class="pager-wrap">
 
-                        <h:form>
-                            <ul class="pagination justify-content-center">
+                        <hr class="pager-sep"/>
 
-                                <!-- Previous (Newer - goes to first page) -->
-                                <li class="page-item #{clubBean.currentPage > 0 ? '' : 'disabled'}">
+                        <div class="pager-center">
+                            <h:form id="pagerForm">
+                                <div class="pager">
+
+                                    <!-- Newer (first page) -->
                                     <ui:fragment rendered="#{clubBean.currentPage > 0}">
-                                        <h:commandLink action="#{clubBean.goToFirstPage}" styleClass="page-link">
-                                            Newer
-                                        </h:commandLink>
+                                        <p:commandButton value="Newer"
+                                                         action="#{clubBean.goToFirstPage}"
+                                                         ajax="false"
+                                                         icon="pi pi-angle-double-left"
+                                                         styleClass="pager-btn"/>
                                     </ui:fragment>
                                     <ui:fragment rendered="#{clubBean.currentPage == 0}">
-                                        <span class="page-link">Newer</span>
+                                        <button type="button" class="pager-btn disabled" disabled="disabled">
+                                            <i class="pi pi-angle-double-left" aria-hidden="true"></i>
+                                            <span>Newer</span>
+                                        </button>
                                     </ui:fragment>
-                                </li>
 
-                                <!-- Page numbers -->
-                                <ui:repeat value="#{clubBean.pageNumbers}" var="page">
-                                    <li class="page-item #{page == clubBean.currentPage ? 'active' : ''}">
-                                        <ui:fragment rendered="#{page != clubBean.currentPage}">
-                                            <h:commandLink action="#{clubBean.goToPage(page)}" styleClass="page-link">
-                                                #{page + 1}
-                                            </h:commandLink>
-                                        </ui:fragment>
-                                        <ui:fragment rendered="#{page == clubBean.currentPage}">
-                                            <span class="page-link">#{page + 1}</span>
-                                        </ui:fragment>
-                                    </li>
-                                </ui:repeat>
+                                    <!-- Page numbers -->
+                                    <div class="pager-pages">
+                                        <ui:repeat value="#{clubBean.pageNumbers}" var="page">
+                                            <ui:fragment rendered="#{page != clubBean.currentPage}">
+                                                <p:commandButton value="#{page + 1}"
+                                                                 action="#{clubBean.goToPage(page)}"
+                                                                 ajax="false"
+                                                                 styleClass="pager-page"/>
+                                            </ui:fragment>
 
-                                <!-- Next (Older - goes to last page) -->
-                                <li class="page-item #{clubBean.currentPage lt (clubBean.totalPages - 1) ? '' : 'disabled'}">
+                                            <ui:fragment rendered="#{page == clubBean.currentPage}">
+                                                <span class="pager-page active">#{page + 1}</span>
+                                            </ui:fragment>
+                                        </ui:repeat>
+                                    </div>
+
+                                    <!-- Older (last page) -->
                                     <ui:fragment rendered="#{clubBean.currentPage lt (clubBean.totalPages - 1)}">
-                                        <h:commandLink action="#{clubBean.goToLastPage}" styleClass="page-link">
-                                            Older
-                                        </h:commandLink>
+                                        <p:commandButton value="Older"
+                                                         action="#{clubBean.goToLastPage}"
+                                                         ajax="false"
+                                                         iconPos="right"
+                                                         icon="pi pi-angle-double-right"
+                                                         styleClass="pager-btn"/>
                                     </ui:fragment>
                                     <ui:fragment rendered="#{clubBean.currentPage ge (clubBean.totalPages - 1)}">
-                                        <span class="page-link">Older</span>
+                                        <button type="button" class="pager-btn disabled" disabled="disabled">
+                                            <span>Older</span>
+                                            <i class="pi pi-angle-double-right" aria-hidden="true"></i>
+                                        </button>
                                     </ui:fragment>
-                                </li>
 
-                            </ul>
-                        </h:form>
+                                </div>
+                            </h:form>
+                        </div>
 
-                        <div class="text-center mt-3 text-muted pb-5">
+                        <div class="pager-info">
                             Showing page <strong>#{clubBean.currentPage + 1}</strong>
                             of <strong>#{clubBean.totalPages}</strong>
                             (#{clubBean.totalItems} total clubs)
                         </div>
 
-                    </nav>
+                    </div>
                 </ui:fragment>
 
             </div>

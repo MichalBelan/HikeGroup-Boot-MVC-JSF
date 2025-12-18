@@ -2,7 +2,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
-      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
 
 <ui:composition template="/jsf/layout.xhtml">
 
@@ -10,108 +11,108 @@
 
     <ui:define name="content">
 
-        <!-- Custom CSS -->
         <h:outputStylesheet library="jsf" name="css/clubs-edit.css"/>
 
-        <section class="py-5 container-hiking">
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-lg-8 col-md-10">
+        <section class="container-hiking">
+            <div class="hiking-page">
 
-                        <div class="hiking-form p-5">
+                <div class="hiking-form">
 
-                            <!-- Header -->
-                            <div class="text-center mb-4">
-                                <i class="fas fa-edit hiking-icon"></i>
-                                <h2 class="hiking-title mb-0">Edit Hiking Club</h2>
-                                <p class="text-muted mt-2">Update your adventure community</p>
+                    <div class="hiking-header">
+                        <i class="pi pi-pencil hiking-icon" aria-hidden="true"></i>
+                        <h2 class="hiking-title">Edit Hiking Club</h2>
+                        <p class="hiking-subtitle">Update your adventure community</p>
+                    </div>
+
+                    <!-- Global messages only after submit (postback) -->
+                    <p:messages id="messages"
+                                rendered="#{facesContext.postback}"
+                                showDetail="false"
+                                closable="true" />
+
+                    <h:form id="editForm">
+
+                        <h:inputHidden value="#{clubBean.clubDto.id}"/>
+
+                        <div class="form-grid">
+
+                            <!-- TITLE -->
+                            <div class="field">
+                                <label class="form-label" for="titleInput">
+                                    <i class="pi pi-flag form-icon" aria-hidden="true"></i>
+                                    Title
+                                </label>
+
+                                <p:inputText id="titleInput"
+                                             value="#{clubBean.clubDto.title}"
+                                             styleClass="hiking-input"
+                                             required="true"
+                                             requiredMessage="Title is required"/>
+
+                                <!-- Field message only after submit -->
+                                <p:message for="titleInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="error-message"/>
                             </div>
 
-                            <!-- FORM -->
-                            <h:form>
+                            <!-- PHOTO URL -->
+                            <div class="field">
+                                <label class="form-label" for="photoInput">
+                                    <i class="pi pi-image form-icon" aria-hidden="true"></i>
+                                    Photo URL
+                                </label>
 
-                                <!-- ID -->
-                                <h:inputHidden value="#{clubBean.clubDto.id}"/>
+                                <p:inputText id="photoInput"
+                                             value="#{clubBean.clubDto.photoUrl}"
+                                             styleClass="hiking-input"
+                                             required="true"
+                                             requiredMessage="Photo URL is required"/>
 
-                                <div class="row">
-                                    <!-- TITLE -->
-                                    <div class="col-md-6 mb-4">
-                                        <label class="form-label">
-                                            <i class="fas fa-flag-checkered me-2"></i>
-                                            Title
-                                        </label>
+                                <p:message for="photoInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="error-message"/>
+                            </div>
 
-                                        <h:inputText id="titleInput"
-                                                     value="#{clubBean.clubDto.title}"
-                                                     styleClass="form-control form-control-lg"
-                                                     required="true"
-                                                     requiredMessage="Title is required"/>
+                            <!-- CONTENT -->
+                            <div class="field full">
+                                <label class="form-label" for="contentInput">
+                                    <i class="pi pi-align-left form-icon" aria-hidden="true"></i>
+                                    Content
+                                </label>
 
-                                        <h:message for="titleInput"
-                                                   styleClass="error-message text-danger mt-2"/>
-                                    </div>
+                                <p:inputTextarea id="contentInput"
+                                                 value="#{clubBean.clubDto.content}"
+                                                 styleClass="hiking-input"
+                                                 rows="4"
+                                                 autoResize="false"
+                                                 required="true"
+                                                 requiredMessage="Content is required"/>
 
-                                    <!-- PHOTO URL -->
-                                    <div class="col-md-6 mb-4">
-                                        <label class="form-label">
-                                            <i class="fas fa-camera me-2"></i>
-                                            Photo URL
-                                        </label>
+                                <p:message for="contentInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="error-message"/>
+                            </div>
 
-                                        <h:inputText id="photoInput"
-                                                     value="#{clubBean.clubDto.photoUrl}"
-                                                     styleClass="form-control form-control-lg"
-                                                     required="true"
-                                                     requiredMessage="Photo URL is required"/>
-
-                                        <h:message for="photoInput"
-                                                   styleClass="error-message text-danger mt-2"/>
-                                    </div>
-                                </div>
-
-                                <!-- CONTENT -->
-                                <div class="mb-4">
-                                    <label class="form-label">
-                                        <i class="fas fa-align-left me-2"></i>
-                                        Content
-                                    </label>
-
-                                    <h:inputTextarea id="contentInput"
-                                                     value="#{clubBean.clubDto.content}"
-                                                     styleClass="form-control form-control-lg"
-                                                     rows="4"
-                                                     required="true"
-                                                     requiredMessage="Content is required"/>
-
-                                    <h:message for="contentInput"
-                                               styleClass="error-message text-danger mt-2"/>
-                                </div>
-
-                                <!-- BUTTONS -->
-                                <div class="text-center mt-5">
-                                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-
-                                        <!-- SUBMIT -->
-                                        <h:commandButton value="Update Club"
-                                                         action="#{clubBean.updateClub}"
-                                                         styleClass="btn btn-hiking btn-lg text-white">
-                                            <i class="fas fa-save me-2"></i>
-                                        </h:commandButton>
-
-                                        <!-- CANCEL -->
-                                        <h:link outcome="/jsf/clubs-detail.xhtml"
-                                                styleClass="btn btn-cancel btn-lg text-white">
-                                            <f:param name="clubId" value="#{clubBean.clubDto.id}"/>
-                                            <i class="fas fa-times me-2"></i>
-                                            Cancel
-                                        </h:link>
-
-                                    </div>
-                                </div>
-
-                            </h:form>
                         </div>
-                    </div>
+
+                        <div class="actions">
+
+                            <p:commandButton value="Update Club"
+                                             action="#{clubBean.updateClub}"
+                                             ajax="false"
+                                             icon="pi pi-save"
+                                             styleClass="btn-hiking"/>
+
+                            <p:button value="Cancel"
+                                      outcome="/jsf/clubs-detail.xhtml"
+                                      icon="pi pi-times"
+                                      styleClass="btn-cancel">
+                                <f:param name="clubId" value="#{clubBean.clubDto.id}"/>
+                            </p:button>
+
+                        </div>
+
+                    </h:form>
                 </div>
             </div>
         </section>

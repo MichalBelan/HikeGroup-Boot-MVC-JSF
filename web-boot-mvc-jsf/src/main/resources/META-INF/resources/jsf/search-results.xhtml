@@ -3,8 +3,7 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
-
+      xmlns:p="http://primefaces.org/ui">
 
 <ui:composition template="/jsf/layout.xhtml">
 
@@ -12,82 +11,88 @@
 
     <ui:define name="content">
 
-        <!-- Custom CSS -->
         <h:outputStylesheet library="jsf" name="css/search-results.css"/>
 
         <!-- Header -->
         <header class="hiking-header">
-            <div class="container text-center">
-                <i class="fas fa-search me-3" style="font-size: 2.5rem; opacity: 0.9;"></i>
-                <h1 class="fw-bolder mb-3">Trail Discovery Results</h1>
-                <p class="lead fw-normal mb-0">
+            <div class="header-inner">
+                <div class="header-icon">
+                    <i class="pi pi-search" aria-hidden="true"></i>
+                </div>
+
+                <h1 class="header-title">Trail Discovery Results</h1>
+
+                <p class="header-subtitle">
                     Search results for:
                     <span class="search-query-highlight">
-                      #{clubBean.searchQuery}
+                        #{clubBean.searchQuery}
                     </span>
                 </p>
             </div>
         </header>
 
         <div class="container-hiking">
-            <div class="container px-5">
+            <div class="page-wrap">
 
                 <!-- Search bar -->
                 <div class="search-container">
-                    <h:form>
-                        <div class="d-flex">
-                            <h:inputText value="#{clubBean.searchQuery}"
-                                         styleClass="form-control search-input me-3"
-                                         pt:placeholder="Search hiking clubs and events..."
-                                         id="searchResultsInput"/>
-                            <h:commandButton value="Search"
+                    <h:form id="searchForm">
+                        <div class="search-row">
+
+                            <p:inputText id="searchResultsInput"
+                                         value="#{clubBean.searchQuery}"
+                                         placeholder="Search hiking clubs and events..."
+                                         styleClass="search-input" />
+
+                            <p:commandButton value="Search"
                                              action="#{clubBean.performSearch}"
-                                             styleClass="btn search-btn"
-                                             immediate="false">
-                                <i class="fas fa-search me-2"></i>
-                            </h:commandButton>
+                                             ajax="false"
+                                             icon="pi pi-search"
+                                             styleClass="search-btn" />
                         </div>
                     </h:form>
-
                 </div>
 
                 <div class="results-grid">
-                    <div class="row">
+
+                    <div class="results-columns">
 
                         <!-- Clubs -->
-                        <div class="col-lg-6 mb-4">
+                        <section class="results-col">
                             <h3 class="hiking-section-title">
-                                <i class="fas fa-users me-2"></i>Hiking Clubs
+                                <i class="pi pi-users section-icon" aria-hidden="true"></i>
+                                Hiking Clubs
                             </h3>
 
                             <ui:fragment rendered="#{not empty clubBean.clubs}">
                                 <ui:repeat value="#{clubBean.clubs}" var="club">
-                                    <div class="col-12 mb-4">
-                                        <div class="hiking-card card">
-                                            <div class="card-body">
+                                    <div class="result-card">
+                                        <div class="result-card__body">
 
-                                                <div class="small text-muted mb-2">
-                                                    <i class="fas fa-calendar-alt me-1"></i>
-                                                    #{clubBean.formatDate(club.createdOn)}
-                                                </div>
-
-                                                <h5 class="club-title mb-3">
-                                                    <h:link outcome="/jsf/clubs-detail" styleClass="club-title">
-                                                        <f:param name="clubId" value="#{club.id}"/>
-                                                        #{club.title}
-                                                    </h:link>
-                                                </h5>
-
-                                                <p class="card-text text-muted mb-3">
-                                                    #{clubBean.abbreviate(club.content, 100)}
-                                                </p>
-
-                                                <h:link outcome="/jsf/clubs-detail" styleClass="btn btn-hiking btn-sm">
-                                                    <f:param name="clubId" value="#{club.id}"/>
-                                                    <i class="fas fa-eye me-1"></i>View Club
-                                                </h:link>
-
+                                            <div class="meta">
+                                                <i class="pi pi-calendar meta-icon" aria-hidden="true"></i>
+                                                #{clubBean.formatDate(club.createdOn)}
                                             </div>
+
+                                            <h5 class="result-title">
+                                                <h:link outcome="/jsf/clubs-detail" styleClass="result-link">
+                                                    <f:param name="clubId" value="#{club.id}"/>
+                                                    #{club.title}
+                                                </h:link>
+                                            </h5>
+
+                                            <p class="result-text">
+                                                #{clubBean.abbreviate(club.content, 100)}
+                                            </p>
+
+                                            <div class="result-actions">
+                                                <h:link outcome="/jsf/clubs-detail" styleClass="btn-hiking btn-sm">
+                                                    <f:param name="clubId" value="#{club.id}"/>
+                                                    <i class="pi pi-eye" aria-hidden="true"></i>
+                                                    <span>View Club</span>
+                                                </h:link>
+                                            </div>
+
                                         </div>
                                     </div>
                                 </ui:repeat>
@@ -95,53 +100,56 @@
 
                             <ui:fragment rendered="#{empty clubBean.clubs}">
                                 <div class="no-results">
-                                    <i class="fas fa-users"></i>
+                                    <i class="pi pi-users no-results-icon" aria-hidden="true"></i>
                                     <h4>No hiking clubs found</h4>
-                                    <p class="text-muted">Try different search terms or explore all clubs!</p>
+                                    <p class="muted">Try different search terms or explore all clubs.</p>
                                 </div>
                             </ui:fragment>
-                        </div>
+                        </section>
 
                         <!-- Events -->
-                        <div class="col-lg-6 mb-4">
+                        <section class="results-col">
                             <h3 class="hiking-section-title">
-                                <i class="fas fa-calendar-alt me-2"></i>Events
+                                <i class="pi pi-calendar section-icon" aria-hidden="true"></i>
+                                Events
                             </h3>
 
                             <ui:fragment rendered="#{not empty clubBean.searchEvents}">
                                 <ui:repeat value="#{clubBean.searchEvents}" var="event">
-                                    <div class="col-12 mb-4">
-                                        <div class="hiking-card card">
-                                            <div class="card-body">
+                                    <div class="result-card">
+                                        <div class="result-card__body">
 
-                                                <div class="small text-muted mb-2">
-                                                    <i class="fas fa-calendar-plus me-1"></i>
-                                                    #{clubBean.formatDate(event.createdOn)}
-                                                </div>
-
-                                                <h5 class="event-title mb-3">
-                                                    <h:link outcome="/jsf/events-detail" styleClass="event-title">
-                                                        <f:param name="eventId" value="#{event.id}"/>
-                                                        #{event.name}
-                                                    </h:link>
-                                                </h5>
-
-                                                <p class="card-text text-muted mb-2">
-                                                    <i class="fas fa-hiking me-1" style="color:#67a067;"></i>
-                                                    #{event.type}
-                                                </p>
-
-                                                <p class="card-text text-muted mb-3">
-                                                    <i class="fas fa-clock me-1" style="color:#67a067;"></i>
-                                                    #{clubBean.formatDateTime(event.startTime)}
-                                                </p>
-
-                                                <h:link outcome="/jsf/events-detail" styleClass="btn btn-hiking btn-sm">
-                                                    <f:param name="eventId" value="#{event.id}"/>
-                                                    <i class="fas fa-eye me-1"></i>View Event
-                                                </h:link>
-
+                                            <div class="meta">
+                                                <i class="pi pi-calendar-plus meta-icon" aria-hidden="true"></i>
+                                                #{clubBean.formatDate(event.createdOn)}
                                             </div>
+
+                                            <h5 class="result-title">
+                                                <h:link outcome="/jsf/events-detail" styleClass="result-link">
+                                                    <f:param name="eventId" value="#{event.id}"/>
+                                                    #{event.name}
+                                                </h:link>
+                                            </h5>
+
+                                            <div class="event-lines">
+                                                <div class="event-line">
+                                                    <i class="pi pi-compass event-icon" aria-hidden="true"></i>
+                                                    <span>#{event.type}</span>
+                                                </div>
+                                                <div class="event-line">
+                                                    <i class="pi pi-clock event-icon" aria-hidden="true"></i>
+                                                    <span>#{clubBean.formatDateTime(event.startTime)}</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="result-actions">
+                                                <h:link outcome="/jsf/events-detail" styleClass="btn-hiking btn-sm">
+                                                    <f:param name="eventId" value="#{event.id}"/>
+                                                    <i class="pi pi-eye" aria-hidden="true"></i>
+                                                    <span>View Event</span>
+                                                </h:link>
+                                            </div>
+
                                         </div>
                                     </div>
                                 </ui:repeat>
@@ -149,21 +157,22 @@
 
                             <ui:fragment rendered="#{empty clubBean.searchEvents}">
                                 <div class="no-results">
-                                    <i class="fas fa-calendar-alt"></i>
+                                    <i class="pi pi-calendar no-results-icon" aria-hidden="true"></i>
                                     <h4>No events found</h4>
-                                    <p class="text-muted">Try another search!</p>
+                                    <p class="muted">Try another search.</p>
                                 </div>
                             </ui:fragment>
-                        </div>
+                        </section>
 
                     </div>
-                </div>
 
-                <div class="text-center mt-5 pb-5">
-                    <a href="/home" class="btn btn-hiking btn-lg">
-                        <i class="fas fa-arrow-left me-2"></i>
-                        Back to Trail Search
-                    </a>
+                    <div class="back-wrap">
+                        <a href="/home" class="btn-hiking btn-lg">
+                            <i class="pi pi-arrow-left" aria-hidden="true"></i>
+                            <span>Back to Trail Search</span>
+                        </a>
+                    </div>
+
                 </div>
 
             </div>

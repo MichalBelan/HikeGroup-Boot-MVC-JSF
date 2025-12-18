@@ -1,39 +1,64 @@
+/* HEADER */
 .hiking-header {
     background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
     color: white;
-    padding: 80px 0;
+    padding: 80px 16px;
     position: relative;
     overflow: hidden;
 }
 .hiking-header::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="mountains" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><polygon points="0,100 20,60 40,80 60,40 80,70 100,30 100,100" fill="%23ffffff" opacity="0.08"/></pattern></defs><rect width="100" height="100" fill="url(%23mountains)"/></svg>') repeat;
 }
-.hiking-header h1 {
+.header-inner {
     position: relative;
     z-index: 2;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-    font-weight: 700;
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
 }
-.hiking-header p {
-    position: relative;
-    z-index: 2;
+.header-inner h1 {
+    margin: 0 0 12px 0;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    font-weight: 800;
+}
+.header-inner .lead {
+    margin: 0;
     font-size: 1.2rem;
     opacity: 0.9;
 }
+
+/* PAGE */
 .container-hiking {
     background: linear-gradient(135deg, #f8fdf8 0%, #ffffff 100%);
     min-height: 100vh;
 }
+
+.events-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 20px 60px 20px;
+    box-sizing: border-box;
+}
+
+.text-muted { color: #6c757d; }
+
+/* GRID */
+.events-grid { padding: 10px 0 0 0; }
+
+.events-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* CARD */
 .hiking-card {
     border: none;
-    border-radius: 15px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.10);
     overflow: hidden;
     transition: all 0.3s ease;
     background: white;
@@ -41,132 +66,247 @@
 }
 .hiking-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 15px 35px rgba(103, 160, 103, 0.2);
+    box-shadow: 0 18px 38px rgba(103, 160, 103, 0.18);
 }
-.hiking-card img {
-    height: 250px;
+
+.card-image img {
+    width: 100%;
+    height: 260px;
     object-fit: cover;
-    border-radius: 15px 15px 0 0;
+    display: block;
+    border-radius: 18px 18px 0 0;
     transition: transform 0.3s ease;
 }
-.hiking-card:hover img {
+.hiking-card:hover .card-image img {
     transform: scale(1.05);
 }
-.hiking-card .card-body {
-    padding: 25px;
-    border: 1px solid #e3f2e3;
-    border-top: none;
-    border-radius: 0 0 15px 15px;
+
+/* BODY (floating inset like you wanted on clubs) */
+.event-body {
+    padding: 22px 26px;
+    margin: 0 18px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
+
+.meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .event-title {
+    margin: 0;
+    font-weight: 900;
+}
+.event-link {
     color: #2d5a2d;
-    font-weight: 700;
     text-decoration: none !important;
     transition: color 0.3s ease;
 }
-.event-title:hover {
-    color: #67a067;
+.event-link:hover { color: #67a067; }
+
+/* INFO BOX */
+.event-info {
+    background: linear-gradient(135deg, #f8fdf8 0%, #edf7ed 100%);
+    border: 1px solid #d0e7d0;
+    border-radius: 12px;
+    padding: 12px 12px;
+    font-size: 0.92rem;
 }
-.btn-hiking {
+
+.event-info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.event-info-item:last-child { margin-bottom: 0; }
+
+.event-info-icon {
+    color: #67a067;
+    width: 16px;
+}
+
+/* TYPE BADGE */
+.event-type-badge {
     background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
-    border: none;
-    padding: 10px 25px;
-    font-weight: 600;
-    border-radius: 20px;
     color: white;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+}
+
+/* ACTIONS */
+.card-actions {
+    margin-top: 6px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* BUTTONS (PrimeFaces + icons centered) */
+.btn-hiking,
+.btn-hiking-secondary {
+    border: none !important;
+    padding: 10px 18px !important;
+    font-weight: 800 !important;
+    border-radius: 999px !important;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(103, 160, 103, 0.3);
-    margin-right: 10px;
-    margin-bottom: 5px;
+    color: white !important;
+}
+
+.btn-hiking {
+    background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%) !important;
+    box-shadow: 0 6px 18px rgba(103, 160, 103, 0.28);
 }
 .btn-hiking:hover {
-    background: linear-gradient(135deg, #5a8a5a 0%, #4d7d4d 100%);
+    background: linear-gradient(135deg, #5a8a5a 0%, #4d7d4d 100%) !important;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(103, 160, 103, 0.4);
-    color: white;
+    box-shadow: 0 10px 22px rgba(103, 160, 103, 0.35);
 }
+
 .btn-hiking-secondary {
-    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
-    border: none;
-    padding: 10px 25px;
-    font-weight: 600;
-    border-radius: 20px;
-    color: white;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
-    margin-right: 10px;
-    margin-bottom: 5px;
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%) !important;
+    box-shadow: 0 6px 18px rgba(108, 117, 125, 0.22);
 }
 .btn-hiking-secondary:hover {
-    background: linear-gradient(135deg, #5a6268 0%, #494f54 100%);
+    background: linear-gradient(135deg, #5a6268 0%, #494f54 100%) !important;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
-    color: white;
+    box-shadow: 0 10px 22px rgba(108, 117, 125, 0.28);
 }
-.events-grid {
-    padding: 40px 0;
+
+/* small buttons */
+.btn-sm { padding: 9px 14px !important; }
+
+/* Perfect icon+text centering for PF Saga */
+.btn-hiking.ui-button,
+.btn-hiking-secondary.ui-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
 }
+.btn-hiking.ui-button .ui-button-icon-left,
+.btn-hiking-secondary.ui-button .ui-button-icon-left {
+    position: static !important;
+    margin: 0 !important;
+}
+.btn-hiking.ui-button .ui-button-text,
+.btn-hiking-secondary.ui-button .ui-button-text {
+    display: inline !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+}
+
+/* NO EVENTS */
 .no-events {
     text-align: center;
     padding: 60px 20px;
     color: #6c757d;
+    border: 1px solid #e3f2e3;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.75);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.06);
 }
-.no-events i {
-    font-size: 4rem;
+.no-events-icon {
+    font-size: 3.2rem;
     color: #67a067;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 }
-.event-info {
-    background: linear-gradient(135deg, #f8fdf8 0%, #edf7ed 100%);
-    border: 1px solid #d0e7d0;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 15px;
-    font-size: 0.9rem;
+
+/* PAGER */
+.pager-wrap { margin-top: 26px; }
+
+.pager-sep {
+    border: none;
+    border-top: 1px solid rgba(208,231,208,0.85);
+    margin: 20px 0;
 }
-.event-info-item {
+
+.pager-center {
     display: flex;
+    justify-content: center;
+}
+
+.pager {
+    display: inline-flex;
     align-items: center;
-    margin-bottom: 8px;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid #e3f2e3;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.06);
 }
-.event-info-item:last-child {
-    margin-bottom: 0;
+
+.pager-pages {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
 }
-.event-info-icon {
-    color: #67a067;
-    width: 16px;
-    margin-right: 8px;
+
+.pager-btn,
+.pager-page {
+    border: 1px solid #d0e7d0 !important;
+    background: #ffffff !important;
+    color: #2d5a2d !important;
+    border-radius: 14px !important;
+    padding: 10px 14px !important;
+    font-weight: 900 !important;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
 }
-.event-type-badge {
+
+.pager-btn:hover,
+.pager-page:hover {
+    transform: translateY(-1px);
+    border-color: #67a067 !important;
+    box-shadow: 0 10px 20px rgba(103,160,103,0.16);
+}
+
+.pager-page.active {
     background: linear-gradient(135deg, #67a067 0%, #5a8a5a 100%);
-    color: white;
-    padding: 4px 12px;
-    border-radius: 15px;
-    font-weight: 600;
-    font-size: 0.8rem;
-    display: inline-block;
+    border: 1px solid #67a067;
+    color: #ffffff;
+    font-weight: 900;
+    box-shadow: 0 10px 22px rgba(103,160,103,0.25);
+    min-width: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
-.pagination .page-link {
-    color: #67a067;
-    border: 1px solid #d0e7d0;
-    border-radius: 8px;
-    margin: 0 2px;
-    background: white;
-    font-weight: 500;
+
+.pager-btn.disabled {
+    background: #f4f7f4;
+    border-color: #e4ebe4;
+    color: #8a9a8a;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border-width: 1px;
+    border-style: solid;
 }
-.pagination .page-item.active .page-link {
-    background-color: #67a067;
-    border-color: #67a067;
-    color: white;
-    font-weight: 600;
-}
-.pagination .page-link:hover {
-    color: #2d5a2d;
-    background-color: #f8fdf8;
-    border-color: #67a067;
-}
-.pagination .page-item.disabled .page-link {
+
+.pager-info {
+    text-align: center;
+    margin-top: 14px;
     color: #6c757d;
-    background-color: #f8f9fa;
-    border-color: #dee2e6;
+}
+
+/* RESPONSIVE */
+@media (max-width: 980px) {
+    .events-cards { grid-template-columns: 1fr; }
 }

@@ -4,7 +4,8 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:p="http://primefaces.org/ui">
 
 <ui:composition template="/jsf/layout.xhtml">
 
@@ -13,98 +14,152 @@
     <ui:define name="content">
         <h:outputStylesheet library="jsf" name="css/events-create.css"/>
 
-        <section class="py-5 container-hiking">
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-lg-8 col-md-10">
-                        <div class="hiking-form p-4">
-                            <div class="text-center mb-4">
-                                <h2 class="hiking-title mb-0">Create New Event</h2>
-                                <p class="text-muted mt-2">Plan your next hiking adventure</p>
+        <section class="container-hiking">
+            <div class="create-wrap">
+
+                <div class="hiking-form">
+
+                    <!-- Header -->
+                    <div class="form-header">
+                        <i class="pi pi-calendar-plus hiking-icon" aria-hidden="true"></i>
+                        <h2 class="hiking-title">Create New Event</h2>
+                        <p class="subtitle">Plan your next hiking adventure</p>
+                    </div>
+
+                    <h:form id="createEventForm">
+
+                        <!-- keep clubId -->
+                        <h:inputHidden value="#{eventBean.clubId}" />
+
+                        <div class="form-grid">
+
+                            <!-- NAME -->
+                            <div class="field">
+                                <label class="form-label" for="nameInput">
+                                    <i class="pi pi-bookmark form-icon" aria-hidden="true"></i>
+                                    Name
+                                </label>
+
+                                <p:inputText id="nameInput"
+                                             value="#{eventBean.event.name}"
+                                             required="true"
+                                             requiredMessage="Name must not be empty"
+                                             placeholder="Enter event name..."
+                                             styleClass="hiking-input"/>
+
+                                <p:message for="nameInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="validation-message"/>
                             </div>
 
-                            <h:form>
-                                <h:inputHidden value="#{eventBean.clubId}" />
+                            <!-- TYPE -->
+                            <div class="field">
+                                <label class="form-label" for="typeInput">
+                                    <i class="pi pi-tag form-icon" aria-hidden="true"></i>
+                                    Type
+                                </label>
 
-                                <div class="row">
-                                    <div class="col-md-6 mb-4">
-                                        <label class="form-label">Name</label>
-                                        <h:inputText id="nameInput"
-                                                     value="#{eventBean.event.name}"
-                                                     styleClass="form-control"
-                                                     required="true"
-                                                     requiredMessage="Name must not be empty"
-                                                     pt:placeholder="Enter event name..."/>
-                                        <h:message for="nameInput" styleClass="validation-message"/>
-                                    </div>
+                                <p:inputText id="typeInput"
+                                             value="#{eventBean.event.type}"
+                                             required="true"
+                                             requiredMessage="Type must not be empty"
+                                             placeholder="e.g. Mountain Hike, Trail Walk..."
+                                             styleClass="hiking-input"/>
 
-                                    <div class="col-md-6 mb-4">
-                                        <label class="form-label">Type</label>
-                                        <h:inputText id="typeInput"
-                                                     value="#{eventBean.event.type}"
-                                                     styleClass="form-control"
-                                                     required="true"
-                                                     requiredMessage="Type must not be empty"
-                                                     pt:placeholder="e.g. Mountain Hike, Trail Walk..."/>
-                                        <h:message for="typeInput" styleClass="validation-message"/>
-                                    </div>
+                                <p:message for="typeInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="validation-message"/>
+                            </div>
+
+                            <!-- PHOTO -->
+                            <div class="field full">
+                                <label class="form-label" for="photoInput">
+                                    <i class="pi pi-image form-icon" aria-hidden="true"></i>
+                                    Photo URL
+                                </label>
+
+                                <p:inputText id="photoInput"
+                                             value="#{eventBean.event.photoUrl}"
+                                             required="true"
+                                             requiredMessage="Photo URL must not be empty"
+                                             placeholder="https://example.com/event-photo.jpg"
+                                             styleClass="hiking-input"/>
+
+                                <p:message for="photoInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="validation-message"/>
+                            </div>
+
+                            <!-- START -->
+                            <div class="field">
+                                <label class="form-label" for="startInput">
+                                    <i class="pi pi-clock form-icon" aria-hidden="true"></i>
+                                    Start Time
+                                </label>
+
+                                <p:inputText id="startInput"
+                                             type="datetime-local"
+                                             value="#{eventBean.formattedStartTime}"
+                                             required="true"
+                                             requiredMessage="Start time is required"
+                                             styleClass="hiking-input"/>
+
+                                <p:message for="startInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="validation-message"/>
+                            </div>
+
+                            <!-- END -->
+                            <div class="field">
+                                <label class="form-label" for="endInput">
+                                    <i class="pi pi-hourglass form-icon" aria-hidden="true"></i>
+                                    End Time
+                                </label>
+
+                                <p:inputText id="endInput"
+                                             type="datetime-local"
+                                             value="#{eventBean.formattedEndTime}"
+                                             required="true"
+                                             requiredMessage="End time is required"
+                                             styleClass="hiking-input"/>
+
+                                <p:message for="endInput"
+                                           rendered="#{facesContext.postback}"
+                                           styleClass="validation-message"/>
+                            </div>
+
+                            <!-- ELEVATION -->
+                            <div class="field full">
+                                <label class="form-label" for="elevationInput">
+                                    <i class="pi pi-chart-line form-icon" aria-hidden="true"></i>
+                                    Elevation Profile
+                                </label>
+
+                                <p:inputTextarea id="elevationInput"
+                                                 value="#{eventBean.event.elevationData}"
+                                                 rows="3"
+                                                 autoResize="false"
+                                                 placeholder="100,150,280,420,380,350,200"
+                                                 styleClass="hiking-input"/>
+
+                                <div class="help-text">
+                                    Zadajte výšky oddelené čiarkami (napr. 100,150,280,420,380)
                                 </div>
+                            </div>
 
-                                <div class="mb-4">
-                                    <label class="form-label">Photo URL</label>
-                                    <h:inputText id="photoInput"
-                                                 value="#{eventBean.event.photoUrl}"
-                                                 styleClass="form-control"
-                                                 required="true"
-                                                 requiredMessage="Photo URL must not be empty"
-                                                 pt:placeholder="https://example.com/event-photo.jpg"/>
-                                    <h:message for="photoInput" styleClass="validation-message"/>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-6 mb-4">
-                                        <label class="form-label">Start Time</label>
-                                        <h:inputText id="startInput"
-                                                     type="datetime-local"
-                                                     value="#{eventBean.formattedStartTime}"
-                                                     styleClass="form-control"
-                                                     required="true"
-                                                     requiredMessage="Start time is required"/>
-                                        <h:message for="startInput" styleClass="validation-message"/>
-                                    </div>
-
-                                    <div class="col-md-6 mb-4">
-                                        <label class="form-label">End Time</label>
-                                        <h:inputText id="endInput"
-                                                     type="datetime-local"
-                                                     value="#{eventBean.formattedEndTime}"
-                                                     styleClass="form-control"
-                                                     required="true"
-                                                     requiredMessage="End time is required"/>
-                                        <h:message for="endInput" styleClass="validation-message"/>
-                                    </div>
-                                </div>
-
-                                <div class="mb-5">
-                                    <label class="form-label">Elevation Profile</label>
-                                    <h:inputTextarea id="elevationInput"
-                                                     value="#{eventBean.event.elevationData}"
-                                                     styleClass="form-control"
-                                                     rows="3"
-                                                     pt:placeholder="100,150,280,420,380,350,200"/>
-                                    <small class="form-text text-muted mt-2">
-                                        Zadajte výšky oddelené čiarkami (napr. 100,150,280,420,380)
-                                    </small>
-                                </div>
-
-                                <div class="text-center">
-                                    <h:commandButton value="Create Event"
-                                                     action="#{eventBean.createEvent}"
-                                                     styleClass="btn btn-hiking btn-lg text-white px-5"/>
-                                </div>
-                            </h:form>
                         </div>
-                    </div>
+
+                        <!-- SUBMIT -->
+                        <div class="actions">
+                            <p:commandButton value="Create Event"
+                                             action="#{eventBean.createEvent}"
+                                             ajax="false"
+                                             icon="pi pi-plus-circle"
+                                             styleClass="btn-hiking"/>
+                        </div>
+
+                    </h:form>
+
                 </div>
             </div>
         </section>
